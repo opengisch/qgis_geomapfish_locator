@@ -18,7 +18,7 @@
 
 import os
 
-from qgis.core import NULL, QgsSettingsTree
+from qgis.core import NULL
 from qgis.gui import QgisInterface
 from qgis.PyQt.QtCore import (
     QCoreApplication,
@@ -30,10 +30,10 @@ from qgis.PyQt.QtCore import (
 )
 from qgis.PyQt.QtWidgets import QAction, QMenu, QMessageBox
 
+from geomapfish_locator import settings
 from geomapfish_locator.core.locator_filter import GeomapfishLocatorFilter
 from geomapfish_locator.core.old_version_import import old_version_import
 from geomapfish_locator.core.service import Service
-from geomapfish_locator.core.settings import PLUGIN_NAME, Settings
 from geomapfish_locator.core.utils import info
 from geomapfish_locator.gui.filter_configuration_dialog import FilterConfigurationDialog
 from geomapfish_locator.gui.geomapfish_settings_dialog import GeomapfishSettingsDialog
@@ -49,7 +49,7 @@ class GeomapfishLocatorPlugin(QObject):
         QObject.__init__(self)
         self.iface = iface
         self.locator_filters = []
-        self.settings = Settings()
+        settings.migrate_settings()
         menu_action_new = QAction(
             QCoreApplication.translate("Geomapfish", "Add new service"), self.iface.mainWindow()
         )
@@ -62,7 +62,7 @@ class GeomapfishLocatorPlugin(QObject):
         self.iface.addPluginToMenu(self.plugin_name, menu_action_settings)
         self.menu_entries = [menu_action_new, menu_action_settings]
 
-        for definition in self.settings.services.value() or []:
+        for definition in settings.SERVICES.value() or []:
             self.add_service(Service(definition))
 
         import_service = old_version_import()
@@ -143,13 +143,12 @@ class GeomapfishLocatorPlugin(QObject):
         for locator_filter in self.locator_filters:
             self.iface.deregisterLocatorFilter(locator_filter)
         self.locator_filters = {}
-        QgsSettingsTree.unregisterPluginTreeNode(PLUGIN_NAME)
 
     def save_services(self):
         services = []
         for locator_filter in self.locator_filters:
             services.append(locator_filter.service.as_dict())
-        self.settings.services.setValue(services)
+        settings.SERVICES.setValue(services)
 
     def refresh_menu(self):
         for menu_entry in self.menu_entries[1:]:

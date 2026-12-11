@@ -45,8 +45,8 @@ from qgis.PyQt.QtCore import (
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtNetwork import QNetworkRequest
 
+from geomapfish_locator import settings
 from geomapfish_locator.core.service import Service
-from geomapfish_locator.core.settings import Settings
 from geomapfish_locator.core.utils import dbg_info, slugify
 from geomapfish_locator.gui.filter_configuration_dialog import FilterConfigurationDialog
 
@@ -70,7 +70,6 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
         self.iface = None
         self.map_canvas = None
         self.current_timer = None
-        self.settings = Settings()
         self.crs = QgsCoordinateReferenceSystem(self.service.crs)
 
         # only get map_canvas on main thread, not when cloning
@@ -105,10 +104,10 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
     def reset_rubberband(self):
         # this should happen on main thread only!
-        self.rubberband.setColor(self.settings.point_color.value())
+        self.rubberband.setColor(settings.POINT_COLOR.value())
         self.rubberband.setIcon(self.rubberband.ICON_CIRCLE)
-        self.rubberband.setIconSize(self.settings.point_size.value())
-        self.rubberband.setWidth(self.settings.line_width.value())
+        self.rubberband.setIconSize(settings.POINT_SIZE.value())
+        self.rubberband.setWidth(settings.LINE_WIDTH.value())
         self.rubberband.setBrushStyle(Qt.BrushStyle.NoBrush)
 
     @staticmethod
@@ -240,7 +239,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
         if geometry.type() == QgsWkbTypes.GeometryType.PolygonGeometry:
             nflash = 16
-            color1: QColor = self.settings.polygon_color.value()
+            color1: QColor = settings.POLYGON_COLOR.value()
             color2 = color1
             color1.setAlpha(200)
             color2.setAlpha(100)
@@ -250,7 +249,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
                 color1,
                 color2,
                 nflash,
-                int(self.settings.highlight_duration.value() / nflash * 1000),
+                int(settings.HIGHLIGHT_DURATION.value() / nflash * 1000),
             )
         else:
             self.rubberband.reset(geometry.type())
@@ -259,7 +258,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
             self.current_timer = QTimer()
             self.current_timer.timeout.connect(self.clear_results)
             self.current_timer.setSingleShot(True)
-            self.current_timer.start(self.settings.highlight_duration.value() * 1000)
+            self.current_timer.start(settings.HIGHLIGHT_DURATION.value() * 1000)
 
     def beautify_group(self, group) -> str:
         if self.service.remove_leading_digits:

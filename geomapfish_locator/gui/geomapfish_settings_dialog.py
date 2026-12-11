@@ -29,7 +29,7 @@ from qgis.gui import QgsSettingsColorButtonWrapper, QgsSettingsIntegerSpinBoxWra
 from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.uic import loadUiType
 
-from geomapfish_locator.core.settings import Settings
+from geomapfish_locator import settings
 
 DialogUi, _ = loadUiType(os.path.join(os.path.dirname(__file__), "../ui/geomapfish_settings.ui"))
 
@@ -38,16 +38,13 @@ class GeomapfishSettingsDialog(QDialog, DialogUi):
     def __init__(self, parent=None):
         QDialog.__init__(self, parent)
         self.setupUi(self)
-        self.settings = Settings()
 
         self.wrappers = [
-            QgsSettingsIntegerSpinBoxWrapper(
-                self.highlight_duration, self.settings.highlight_duration
-            ),
-            QgsSettingsIntegerSpinBoxWrapper(self.point_size, self.settings.point_size),
-            QgsSettingsIntegerSpinBoxWrapper(self.line_width, self.settings.line_width),
-            QgsSettingsColorButtonWrapper(self.polygon_color, self.settings.polygon_color),
-            QgsSettingsColorButtonWrapper(self.point_color, self.settings.point_color),
+            QgsSettingsIntegerSpinBoxWrapper(self.highlight_duration, settings.HIGHLIGHT_DURATION),
+            QgsSettingsIntegerSpinBoxWrapper(self.point_size, settings.POINT_SIZE),
+            QgsSettingsIntegerSpinBoxWrapper(self.line_width, settings.LINE_WIDTH),
+            QgsSettingsColorButtonWrapper(self.polygon_color, settings.POLYGON_COLOR),
+            QgsSettingsColorButtonWrapper(self.point_color, settings.POINT_COLOR),
         ]
         # the settings are saved when the dialog is accepted
         for wrapper in self.wrappers:
