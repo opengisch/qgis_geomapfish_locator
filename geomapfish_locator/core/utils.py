@@ -27,14 +27,16 @@ DEBUG = True
 PLUGIN_NAME = "Geomapfish Locator Filters"
 
 
-def info(message: str, level: Qgis.MessageLevel = Qgis.Info):
+def info(message: str, level: Qgis.MessageLevel = Qgis.MessageLevel.Info):
     QgsMessageLog.logMessage(f"{PLUGIN_NAME}: {message}", "Locator bar", level)
     iface.messageBar().pushMessage("Geomapfish Locator", message, level)
 
 
 def dbg_info(message: str):
     if DEBUG:
-        QgsMessageLog.logMessage(f"{PLUGIN_NAME}: {message}", "Locator bar", Qgis.Info)
+        QgsMessageLog.logMessage(
+            f"{PLUGIN_NAME}: {message}", "Locator bar", Qgis.MessageLevel.Info
+        )
 
 
 def slugify(text: str) -> str:

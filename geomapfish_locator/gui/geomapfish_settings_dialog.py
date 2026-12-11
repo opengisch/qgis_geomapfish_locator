@@ -25,20 +25,27 @@
 
 import os
 
+from qgis.gui import QgsSettingsColorButtonWrapper, QgsSettingsIntegerSpinBoxWrapper
 from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.uic import loadUiType
 
-from geomapfish_locator.core.settings import Settings
-from geomapfish_locator.qgissettingmanager import SettingDialog, UpdateMode
+from geomapfish_locator import settings
 
 DialogUi, _ = loadUiType(os.path.join(os.path.dirname(__file__), "../ui/geomapfish_settings.ui"))
 
 
-class GeomapfishSettingsDialog(QDialog, DialogUi, SettingDialog):
+class GeomapfishSettingsDialog(QDialog, DialogUi):
     def __init__(self, parent=None):
-        settings = Settings()
         QDialog.__init__(self, parent)
-        SettingDialog.__init__(self, setting_manager=settings, mode=UpdateMode.DialogAccept)
         self.setupUi(self)
-        self.settings = settings
-        self.init_widgets()
+
+        self.wrappers = [
+            QgsSettingsIntegerSpinBoxWrapper(self.highlight_duration, settings.HIGHLIGHT_DURATION),
+            QgsSettingsIntegerSpinBoxWrapper(self.point_size, settings.POINT_SIZE),
+            QgsSettingsIntegerSpinBoxWrapper(self.line_width, settings.LINE_WIDTH),
+            QgsSettingsColorButtonWrapper(self.polygon_color, settings.POLYGON_COLOR),
+            QgsSettingsColorButtonWrapper(self.point_color, settings.POINT_COLOR),
+        ]
+        # the settings are saved when the dialog is accepted
+        for wrapper in self.wrappers:
+            wrapper.configureAutomaticUpdate(self)
