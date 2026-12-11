@@ -98,7 +98,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
     def openConfigWidget(self, parent=None):
         cfg = FilterConfigurationDialog(self.service, parent)
-        if cfg.exec_():
+        if cfg.exec():
             self.service = cfg.service.clone()
             self.crs = QgsCoordinateReferenceSystem(self.service.crs)
             self.changed.emit()
@@ -109,7 +109,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
         self.rubberband.setIcon(self.rubberband.ICON_CIRCLE)
         self.rubberband.setIconSize(self.settings.value("point_size"))
         self.rubberband.setWidth(self.settings.value("line_width"))
-        self.rubberband.setBrushStyle(Qt.NoBrush)
+        self.rubberband.setBrushStyle(Qt.BrushStyle.NoBrush)
 
     @staticmethod
     def url_with_param(url, params) -> str:
@@ -133,7 +133,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
     @pyqtSlot()
     def clear_results(self):
         if self.rubberband:
-            self.rubberband.reset(QgsWkbTypes.PointGeometry)
+            self.rubberband.reset(QgsWkbTypes.GeometryType.PointGeometry)
         if self.current_timer is not None:
             self.current_timer.timeout.disconnect(self.clear_results)
             self.current_timer.stop()
@@ -164,12 +164,12 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
             request.setAuthCfg(self.service.authid)
 
         response = request.get(_request, False, feedback)
-        if response == QgsBlockingNetworkRequest.NoError:
+        if response == QgsBlockingNetworkRequest.ErrorCode.NoError:
             self.handle_response(request.reply().content())
         else:
             error_msg = request.reply().errorString()
             self.emit_bad_configuration(error_msg)
-            self.info(error_msg, Qgis.Critical)
+            self.info(error_msg, Qgis.MessageLevel.Critical)
         self.finished.emit()
 
     def handle_response(self, content: QByteArray):
@@ -201,7 +201,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
                 self.resultFetched.emit(result)
 
         except Exception as e:
-            self.info(str(e), Qgis.Critical)
+            self.info(str(e), Qgis.MessageLevel.Critical)
             # exc_type, exc_obj, exc_traceback = sys.exc_info()
             # #filename = os.path.split(exc_traceback.tb_frame.f_code.co_filename)[1]
             # #self.info('{} {} {}'.format(exc_type, filename, exc_traceback.tb_lineno), Qgis.Critical)
@@ -238,7 +238,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
         self.map_canvas.refresh()
 
-        if geometry.type() == QgsWkbTypes.PolygonGeometry:
+        if geometry.type() == QgsWkbTypes.GeometryType.PolygonGeometry:
             nflash = 16
             color1: QColor = self.settings.value("polygon_color")
             color2 = color1
@@ -270,7 +270,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
             group = self.break_camelcase(group)
         return group
 
-    def info(self, msg="", level=Qgis.Info):
+    def info(self, msg="", level=Qgis.MessageLevel.Info):
         QgsMessageLog.logMessage(f"{self.__class__.__name__} {msg}", "QgsLocatorFilter", level)
 
     def dbg_info(self, msg=""):

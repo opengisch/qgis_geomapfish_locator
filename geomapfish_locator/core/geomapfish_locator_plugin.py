@@ -95,7 +95,7 @@ class GeomapfishLocatorPlugin(QObject):
     def new_service(self):
         service = Service()
         dlg = FilterConfigurationDialog(service)
-        if dlg.exec_():
+        if dlg.exec():
             if not dlg.service.is_valid():
                 info(f"Service {service.name}({service.url}) is not valid")
             else:
@@ -122,10 +122,10 @@ class GeomapfishLocatorPlugin(QObject):
             self.iface.mainWindow(),
             self.plugin_name,
             self.tr(f'Are you sure to remove service "{locator_filter.service.name}"'),
-            QMessageBox.Yes,
-            QMessageBox.No,
+            QMessageBox.StandardButton.Yes,
+            QMessageBox.StandardButton.No,
         )
-        if reply == QMessageBox.Yes:
+        if reply == QMessageBox.StandardButton.Yes:
             self.iface.removePluginMenu(self.plugin_name, menu.menuAction())
             self.menu_entries.remove(menu)
             self.iface.deregisterLocatorFilter(locator_filter)
@@ -162,7 +162,7 @@ class GeomapfishLocatorPlugin(QObject):
             self.add_locator_menu_action(self.locator_filters[i])
 
     def show_settings(self, _):
-        if GeomapfishSettingsDialog(self.iface.mainWindow()).exec_():
+        if GeomapfishSettingsDialog(self.iface.mainWindow()).exec():
             for locator_filter in self.locator_filters:
                 locator_filter.reset_rubberband()
 

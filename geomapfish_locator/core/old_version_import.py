@@ -71,7 +71,7 @@ def old_version_import() -> Service:
                     "If not, they will be removed.",
                 ),
             )
-            if reply == QMessageBox.Yes:
+            if reply == QMessageBox.StandardButton.Yes:
                 config = QgsAuthMethodConfig("Basic")
                 config.setName("geomapfish_{}".format(definition["name"]))
                 config.setConfig("username", user)
