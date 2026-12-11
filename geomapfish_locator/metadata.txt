@@ -1,7 +1,7 @@
 
 [general]
 name=Geomapfish Locator
-qgisMinimumVersion=3.6
+qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=A locator filter for Geomapfish services

@@ -16,31 +16,51 @@
  ***************************************************************************/
 """
 
+from qgis.core import (
+    QgsSettingsEntryColor,
+    QgsSettingsEntryInteger,
+    QgsSettingsEntryVariant,
+    QgsSettingsTree,
+)
 from qgis.PyQt.QtGui import QColor
 
-from geomapfish_locator.qgissettingmanager import (
-    Color,
-    Integer,
-    List,
-    Scope,
-    SettingManager,
-)
-
-pluginName = "geomapfsih_locator_plugin"
+# keep the typo, the existing settings are stored under this name
+PLUGIN_NAME = "geomapfsih_locator_plugin"
 
 
-class Settings(SettingManager):
-    def __init__(self):
-        SettingManager.__init__(self, pluginName)
-        self.add_setting(List("services", Scope.Global, []))
+class Settings:
+    instance = None
 
-        self.add_setting(Integer("highlight_duration", Scope.Global, 8))
+    def __new__(cls):
+        if cls.instance is None:
+            cls.instance = super().__new__(cls)
 
-        self.add_setting(Integer("point_size", Scope.Global, 20))
-        self.add_setting(Integer("line_width", Scope.Global, 4))
-        self.add_setting(
-            Color("polygon_color", Scope.Global, QColor(0, 100, 255, 200), allow_alpha=True)
-        )
-        self.add_setting(
-            Color("point_color", Scope.Global, QColor(255, 255, 50), allow_alpha=False)
-        )
+            settings_node = QgsSettingsTree.createPluginTreeNode(pluginName=PLUGIN_NAME)
+
+            cls.services = QgsSettingsEntryVariant("services", settings_node, [])
+            cls.highlight_duration = QgsSettingsEntryInteger(
+                "highlight_duration", settings_node, 8
+            )
+            cls.point_size = QgsSettingsEntryInteger("point_size", settings_node, 20)
+            cls.line_width = QgsSettingsEntryInteger("line_width", settings_node, 4)
+            cls.polygon_color = QgsSettingsEntryColor(
+                "polygon_color", settings_node, QColor(0, 100, 255, 200), allowAlpha=True
+            )
+            cls.point_color = QgsSettingsEntryColor(
+                "point_color", settings_node, QColor(255, 255, 50), allowAlpha=False
+            )
+
+            for color in (cls.polygon_color, cls.point_color):
+                migrate_color(color)
+
+        return cls.instance
+
+
+def migrate_color(setting: QgsSettingsEntryColor):
+    """qgissettingmanager stored the colors as lists of strings"""
+    value = setting.valueAsVariant()
+    if isinstance(value, (list, tuple)) and len(value) in (3, 4):
+        rgba = [int(v) for v in value]
+        if not setting.allowAlpha():
+            rgba = rgba[:3]
+        setting.setValue(QColor(*rgba))

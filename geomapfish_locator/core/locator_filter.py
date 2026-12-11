@@ -105,10 +105,10 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
     def reset_rubberband(self):
         # this should happen on main thread only!
-        self.rubberband.setColor(self.settings.value("point_color"))
+        self.rubberband.setColor(self.settings.point_color.value())
         self.rubberband.setIcon(self.rubberband.ICON_CIRCLE)
-        self.rubberband.setIconSize(self.settings.value("point_size"))
-        self.rubberband.setWidth(self.settings.value("line_width"))
+        self.rubberband.setIconSize(self.settings.point_size.value())
+        self.rubberband.setWidth(self.settings.line_width.value())
         self.rubberband.setBrushStyle(Qt.BrushStyle.NoBrush)
 
     @staticmethod
@@ -240,7 +240,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
 
         if geometry.type() == QgsWkbTypes.GeometryType.PolygonGeometry:
             nflash = 16
-            color1: QColor = self.settings.value("polygon_color")
+            color1: QColor = self.settings.polygon_color.value()
             color2 = color1
             color1.setAlpha(200)
             color2.setAlpha(100)
@@ -250,7 +250,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
                 color1,
                 color2,
                 nflash,
-                int(self.settings.value("highlight_duration") / nflash * 1000),
+                int(self.settings.highlight_duration.value() / nflash * 1000),
             )
         else:
             self.rubberband.reset(geometry.type())
@@ -259,7 +259,7 @@ class GeomapfishLocatorFilter(QgsLocatorFilter):
             self.current_timer = QTimer()
             self.current_timer.timeout.connect(self.clear_results)
             self.current_timer.setSingleShot(True)
-            self.current_timer.start(self.settings.value("highlight_duration") * 1000)
+            self.current_timer.start(self.settings.highlight_duration.value() * 1000)
 
     def beautify_group(self, group) -> str:
         if self.service.remove_leading_digits:
