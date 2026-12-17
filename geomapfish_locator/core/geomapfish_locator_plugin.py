@@ -30,10 +30,10 @@ from qgis.PyQt.QtCore import (
 )
 from qgis.PyQt.QtWidgets import QAction, QMenu, QMessageBox
 
+from geomapfish_locator import settings
 from geomapfish_locator.core.locator_filter import GeomapfishLocatorFilter
 from geomapfish_locator.core.old_version_import import old_version_import
 from geomapfish_locator.core.service import Service
-from geomapfish_locator.core.settings import Settings
 from geomapfish_locator.core.utils import info
 from geomapfish_locator.gui.filter_configuration_dialog import FilterConfigurationDialog
 from geomapfish_locator.gui.geomapfish_settings_dialog import GeomapfishSettingsDialog
@@ -49,7 +49,7 @@ class GeomapfishLocatorPlugin(QObject):
         QObject.__init__(self)
         self.iface = iface
         self.locator_filters = []
-        self.settings = Settings()
+        settings.migrate_settings()
         menu_action_new = QAction(
             QCoreApplication.translate("Geomapfish", "Add new service"), self.iface.mainWindow()
         )
@@ -62,7 +62,7 @@ class GeomapfishLocatorPlugin(QObject):
         self.iface.addPluginToMenu(self.plugin_name, menu_action_settings)
         self.menu_entries = [menu_action_new, menu_action_settings]
 
-        for definition in self.settings.value("services"):
+        for definition in settings.SERVICES.value() or []:
             self.add_service(Service(definition))
 
         import_service = old_version_import()
@@ -95,7 +95,7 @@ class GeomapfishLocatorPlugin(QObject):
     def new_service(self):
         service = Service()
         dlg = FilterConfigurationDialog(service)
-        if dlg.exec_():
+        if dlg.exec():
             if not dlg.service.is_valid():
                 info(f"Service {service.name}({service.url}) is not valid")
             else:
@@ -122,10 +122,10 @@ class GeomapfishLocatorPlugin(QObject):
             self.iface.mainWindow(),
             self.plugin_name,
             self.tr(f'Are you sure to remove service "{locator_filter.service.name}"'),
-            QMessageBox.Yes,
-            QMessageBox.No,
+            QMessageBox.StandardButton.Yes,
+            QMessageBox.StandardButton.No,
         )
-        if reply == QMessageBox.Yes:
+        if reply == QMessageBox.StandardButton.Yes:
             self.iface.removePluginMenu(self.plugin_name, menu.menuAction())
             self.menu_entries.remove(menu)
             self.iface.deregisterLocatorFilter(locator_filter)
@@ -148,7 +148,7 @@ class GeomapfishLocatorPlugin(QObject):
         services = []
         for locator_filter in self.locator_filters:
             services.append(locator_filter.service.as_dict())
-        self.settings.set_value("services", services)
+        settings.SERVICES.setValue(services)
 
     def refresh_menu(self):
         for menu_entry in self.menu_entries[1:]:
@@ -162,7 +162,7 @@ class GeomapfishLocatorPlugin(QObject):
             self.add_locator_menu_action(self.locator_filters[i])
 
     def show_settings(self, _):
-        if GeomapfishSettingsDialog(self.iface.mainWindow()).exec_():
+        if GeomapfishSettingsDialog(self.iface.mainWindow()).exec():
             for locator_filter in self.locator_filters:
                 locator_filter.reset_rubberband()
 
